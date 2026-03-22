@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Hidden Camera Detector</title>
+
+  <style>
+    body {
+      font-family: Arial;
+      background: linear-gradient(to right, #141e30, #243b55);
+      color: white;
+      text-align: center;
+      margin: 0;
+      padding: 0;
+    }
+
+    h1 {
+      margin-top: 20px;
+    }
+
+    .card {
+      background: rgba(255,255,255,0.1);
+      backdrop-filter: blur(10px);
+      margin: 40px auto;
+      padding: 20px;
+      width: 320px;
+      border-radius: 15px;
+      box-shadow: 0 0 20px rgba(0,0,0,0.5);
+    }
+
+    .value {
+      font-size: 22px;
+      margin: 10px 0;
+    }
+
+    .status {
+      font-size: 20px;
+      font-weight: bold;
+      padding: 10px;
+      border-radius: 10px;
+      margin-top: 15px;
+    }
+
+    .safe { background: green; }
+    .warning { background: orange; }
+    .danger { background: red; }
+
+  </style>
+</head>
+
+<body>
+
+<h1>🔍 Hidden Camera Detector</h1>
+
+<div class="card">
+  <p>Device ID: <b>device1</b></p>
+
+  <div class="value">IR: <span id="ir">--</span></div>
+  <div class="value">Temperature: <span id="temp">--</span> °C</div>
+  <div class="value">Confidence: <span id="conf">--</span> %</div>
+
+  <div id="statusBox" class="status safe">SAFE</div>
+</div>
+
+<!-- Firebase v8 (simple version) -->
+<script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+
+<script>
+  const firebaseConfig = {
+    apiKey: "AIzaSyBeU8doyZJcIzPNNg7waaedOF2xcRDBd2g",
+    authDomain: "camera-dc16a.firebaseapp.com",
+    databaseURL: "https://camera-dc16a-default-rtdb.firebaseio.com",
+    projectId: "camera-dc16a",
+    storageBucket: "camera-dc16a.firebasestorage.app",
+    messagingSenderId: "228178145214",
+    appId: "1:228178145214:web:e3281dd39dd2f59df353ef"
+  };
+
+  firebase.initializeApp(firebaseConfig);
+  const db = firebase.database();
+
+  // Read live data
+  db.ref("device1").on("value", (snapshot) => {
+    const data = snapshot.val();
+    if (!data) return;
+
+    document.getElementById("ir").innerText = data.ir;
+    document.getElementById("temp").innerText = data.temp;
+    document.getElementById("conf").innerText = data.confidence;
+
+    let box = document.getElementById("statusBox");
+
+    if (data.confidence > 70) {
+      box.innerText = "⚠ HIGH CAMERA DETECTED";
+      box.className = "status danger";
+    } else if (data.confidence > 40) {
+      box.innerText = "⚠ SUSPICIOUS";
+      box.className = "status warning";
+    } else {
+      box.innerText = "SAFE";
+      box.className = "status safe";
+    }
+  });
+</script>
+
+</body>
+</html>
